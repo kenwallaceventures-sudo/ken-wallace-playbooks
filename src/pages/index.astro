@@ -1,0 +1,142 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Cover from '../components/Cover.astro';
+import Signup from '../components/Signup.astro';
+import PayPal from '../components/PayPal.astro';
+import { site } from '../site.config.js';
+
+const all = (await getCollection('playbooks', ({ data }) => !data.draft)).sort((a, b) => b.data.number - a.data.number);
+const [latest, ...rest] = all;
+const pad = (n) => String(n).padStart(2, '0');
+const cats = ['All', ...new Set(rest.map((p) => p.data.category))];
+---
+<Base title={`The ${site.name} playbooks`} current="playbooks">
+  <section class="band hero" id="top">
+    <div class="wrap">
+      <div class="copy">
+        <h1>The Ken Wallace playbooks</h1>
+        <p>Every video breaks down one system I actually run: clipping, websites, outreach, automation. Each playbook maps every part and what it does, so you can build it yourself.</p>
+        <div class="row">
+          <a class="btn solid dk" href={`/playbooks/${latest.id}/`}>Read the latest</a>
+          <a class="btn" href="#archive">Browse all issues</a>
+        </div>
+      </div>
+      <a class="phone" href={`/playbooks/${latest.id}/`} aria-label={`Latest playbook: ${latest.data.title}`}>
+        <div class="scr"><Cover n={latest.data.number} cat={latest.data.category} big /></div>
+        <div class="cap"><small>No. {pad(latest.data.number)} · {latest.data.category}</small>{latest.data.title}</div>
+      </a>
+    </div>
+  </section>
+  <div class="strip" aria-hidden="true">{Array.from({ length: 36 }, (_, i) => <span class:list={[{ on: i === 7, ph: i % 5 === 2 }]} />)}</div>
+
+  <section class="band latest" id="latest" aria-labelledby="latestTitle">
+    <div class="wrap">
+      <a class="cov" href={`/playbooks/${latest.id}/`}><Cover n={latest.data.number} cat={latest.data.category} /></a>
+      <div>
+        <span class="lbl">Latest issue · No. {pad(latest.data.number)}</span>
+        <h2 id="latestTitle">{latest.data.title}</h2>
+        <p>{latest.data.teaser}</p>
+        <div class="row">
+          <a class="btn solid" href={`/playbooks/${latest.id}/`}>Read the playbook</a>
+          <a class="btn" href="#join">Get the next one</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band arch" id="archive" aria-labelledby="archTitle">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="archTitle">Earlier playbooks</h2>
+        <label class="sr" for="q">Search playbooks</label>
+        <input class="search" id="q" type="search" placeholder="Search playbooks" autocomplete="off" />
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Filter by category">
+        {cats.map((c, i) => <button class="chip" type="button" data-c={c} aria-pressed={i === 0 ? 'true' : 'false'}>{c}</button>)}
+      </div>
+      <div class="grid" id="grid">
+        {rest.map((p) => (
+          <a class="item" href={`/playbooks/${p.id}/`} data-cat={p.data.category} data-text={`${p.data.title} ${p.data.teaser} ${p.data.category}`.toLowerCase()}>
+            <div class="cov"><Cover n={p.data.number} cat={p.data.category} /></div>
+            <div class="meta"><span class="lbl">No. {pad(p.data.number)}</span><span class="tag">{p.data.category}</span></div>
+            <h3>{p.data.title}</h3>
+            <p>{p.data.teaser}</p>
+            <span class="go">Read the playbook →</span>
+          </a>
+        ))}
+      </div>
+      <p class="empty" id="empty" hidden>No playbooks match that. Try another word or pick All.</p>
+      <p class="note">New playbooks arrive with every video on my YouTube and TikTok.</p>
+    </div>
+  </section>
+  <PayPal />
+  <Signup />
+</Base>
+
+<style>
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.hero{background:var(--red);color:var(--dark);padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,56px);align-items:end}
+.hero h1{font-size:clamp(40px,6.4vw,84px);letter-spacing:-.03em;margin-bottom:18px}
+.hero p{font-size:clamp(17px,1.6vw,20px);max-width:34em;margin:0 0 26px}
+.hero .copy{padding-bottom:clamp(28px,4vw,64px)}
+.hero .btn{border-color:var(--dark)}
+.hero .dk{background:var(--dark);color:#fff}
+.phone{position:relative;justify-self:center;width:min(300px,78vw);aspect-ratio:9/17;background:var(--dark);border-radius:38px 38px 0 0;padding:14px 14px 0;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);text-decoration:none;display:block}
+.scr{height:100%;border-radius:26px 26px 0 0;overflow:hidden}
+.cap{position:absolute;left:28px;right:28px;bottom:22px;color:#fff;font-weight:800;font-size:19px;line-height:1.15;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.cap small{display:block;font-weight:500;font-size:13px;opacity:.85;margin-bottom:6px}
+.strip{display:flex;gap:6px;padding:14px max(5vw,16px);background:var(--dark);overflow:hidden}
+.strip span{flex:1 0 34px;height:22px;border-radius:4px;background:#2a2a2a}
+.strip span:nth-child(3n){background:#3a3a3a}.strip span.on{background:var(--red)}
+.strip .ph{animation:scan 6s linear infinite}
+@keyframes scan{0%,100%{opacity:.35}50%{opacity:1}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.phone{width:min(260px,70vw)}}
+.latest .wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.latest h2{font-size:clamp(30px,4vw,48px);margin:12px 0 14px;letter-spacing:-.02em}
+.latest p{font-size:17px;max-width:38em;color:var(--mut);margin:0 0 22px}
+@media(max-width:700px){.latest .wrap{grid-template-columns:minmax(0,1fr)}.latest .cov{max-width:240px}}
+.arch{border-top:1px solid var(--line)}
+.head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.arch h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.02em}
+.search{min-height:44px;font:16px Archivo,sans-serif;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:min(260px,100%)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:none;color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:clamp(16px,2vw,24px)}
+.item{display:flex;flex-direction:column;gap:10px;text-decoration:none}
+.item .cov{transition:transform .25s ease}
+.item:hover .cov{transform:translateY(-4px)}
+.item h3{font-size:18px;font-weight:800;line-height:1.2}
+.item p{margin:0;font-size:15px;color:var(--mut);line-height:1.45}
+.go{font-weight:700;font-size:15px;color:var(--redk)}
+.meta{display:flex;gap:8px;align-items:center}
+.empty{padding:40px 0;color:var(--mut);font-size:17px}
+.note{margin-top:36px;font-size:17px;color:var(--mut)}
+</style>
+<script>
+const chips = document.getElementById('chips');
+const q = document.getElementById('q');
+const items = [...document.querySelectorAll('#grid .item')];
+const empty = document.getElementById('empty');
+let cat = 'All';
+const apply = () => {
+  const term = q.value.trim().toLowerCase();
+  let shown = 0;
+  for (const it of items) {
+    const ok = (cat === 'All' || it.dataset.cat === cat) && (!term || it.dataset.text.includes(term));
+    it.hidden = !ok;
+    if (ok) shown++;
+  }
+  empty.hidden = shown > 0;
+};
+chips.addEventListener('click', (e) => {
+  const b = e.target.closest('.chip');
+  if (!b) return;
+  cat = b.dataset.c;
+  for (const c of chips.children) c.setAttribute('aria-pressed', String(c === b));
+  apply();
+});
+q.addEventListener('input', apply);
+</script>
