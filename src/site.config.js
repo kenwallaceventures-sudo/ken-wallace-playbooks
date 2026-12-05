@@ -20,7 +20,7 @@ export const site = {
   // Paste the "action" link from your Kit form's HTML embed code.
   // It looks like: https://app.kit.com/forms/1234567/subscriptions
   // Until this is filled in, the signup form says it isn't connected yet.
-  kitFormAction: '',
+  kitFormAction: 'https://app.kit.com/forms/10289512/subscriptions',
 
   // ── PAYMENTS (PayPal) ──────────────────────────────────────
   // Paste a PayPal payment link (paypal.me/yourname, or a PayPal
