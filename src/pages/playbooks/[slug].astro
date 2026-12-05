@@ -1,0 +1,88 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import Signup from '../../components/Signup.astro';
+import PayPal from '../../components/PayPal.astro';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('playbooks', ({ data }) => !data.draft)).sort((a, b) => b.data.number - a.data.number);
+  return all.map((p, i) => ({
+    params: { slug: p.id },
+    props: { p, newer: all[i - 1], older: all[i + 1] },
+  }));
+}
+const { p, newer, older } = Astro.props;
+const { Content } = await render(p);
+const d = p.data;
+const pad = (n) => String(n).padStart(2, '0');
+---
+<Base title={`${d.title} · No. ${pad(d.number)}`} description={d.teaser} current="playbooks">
+  <article>
+    <header class="band ph">
+      <div class="wrap">
+        <div class="cov"><Cover n={d.number} cat={d.category} /></div>
+        <div>
+          <a class="back" href="/#archive">← All playbooks</a>
+          <div class="meta"><span class="lbl">No. {pad(d.number)}</span><span class="tag">{d.category}</span></div>
+          <h1>{d.title}</h1>
+          <p class="teaser">{d.teaser}</p>
+          {d.video && <a class="btn solid" href={d.video} target="_blank" rel="noopener">Watch the video</a>}
+        </div>
+      </div>
+    </header>
+
+    {d.steps.length > 0 && (
+      <section class="band map" aria-labelledby="mapTitle">
+        <div class="wrap">
+          <h2 id="mapTitle">The map: {d.steps.length} parts</h2>
+          <ol class="steps">
+            {d.steps.map((s, i) => (
+              <li><span class="num">{i + 1}</span><div><h3>{s.name}</h3><p>{s.detail}</p></div></li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )}
+
+    <section class="band body">
+      <div class="wrap prose"><Content /></div>
+    </section>
+
+    <nav class="band pn" aria-label="More playbooks">
+      <div class="wrap">
+        {older ? <a href={`/playbooks/${older.id}/`}><span class="lbl">← Previous · No. {pad(older.data.number)}</span>{older.data.title}</a> : <span />}
+        {newer ? <a class="r" href={`/playbooks/${newer.id}/`}><span class="lbl">Next · No. {pad(newer.data.number)} →</span>{newer.data.title}</a> : <span />}
+      </div>
+    </nav>
+  </article>
+  <PayPal />
+  <Signup />
+</Base>
+<style>
+.ph{background:var(--red);color:var(--dark)}
+.ph .wrap{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.ph .lbl{color:rgba(21,21,21,.75)}
+.ph .tag{background:var(--dark);color:#fff}
+.back{display:inline-block;font-weight:600;text-decoration:none;margin-bottom:16px;min-height:44px;line-height:44px}
+.meta{display:flex;gap:8px;align-items:center}
+h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.025em;margin:12px 0 14px}
+.teaser{font-size:clamp(17px,1.6vw,20px);max-width:36em;margin:0 0 22px}
+.ph .btn.solid{background:var(--dark);color:#fff;border-color:var(--dark)}
+@media(max-width:640px){.ph .wrap{grid-template-columns:minmax(0,1fr)}.ph .cov{max-width:150px}}
+.map h2{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.02em;margin-bottom:24px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.steps li{display:flex;gap:14px;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.num{flex:none;width:40px;height:40px;border-radius:50%;background:var(--red);color:var(--dark);font-weight:900;display:grid;place-items:center}
+.steps h3{font-size:18px;font-weight:800;margin-bottom:6px}
+.steps p{margin:0;color:var(--mut);font-size:15px}
+.body{padding-top:0}
+.prose{max-width:720px;font-size:17px}
+.prose :global(h2){font-size:26px;margin:32px 0 10px;letter-spacing:-.01em}
+.prose :global(p){margin:0 0 16px}
+.pn{border-top:1px solid var(--line)}
+.pn .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.pn a{text-decoration:none;font-weight:800;font-size:18px;display:flex;flex-direction:column;gap:4px;max-width:28em}
+.pn a.r{text-align:right;margin-left:auto}
+.pn a:hover{color:var(--redk)}
+</style>
