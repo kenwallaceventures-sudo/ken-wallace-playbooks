@@ -1,0 +1,48 @@
+---
+import { site } from '../site.config.js';
+const action = site.kitFormAction.trim();
+---
+<section class="band join" id="join" aria-labelledby="joinTitle">
+  <div class="wrap">
+    <div>
+      <h2 id="joinTitle">Get each playbook when the video drops</h2>
+      <p>One email per new system. No filler, unsubscribe any time.</p>
+    </div>
+    <div>
+      {/* When connected, the form posts straight to Kit, which adds the subscriber and sends the confirmation email. */}
+      <form class="sub" id="sub" method="post" action={action || undefined} data-connected={action ? 'yes' : 'no'}>
+        <label for="em" class="sr">Email address</label>
+        <input id="em" name="email_address" type="email" placeholder="you@example.com" autocomplete="email" required />
+        <button type="submit">Subscribe</button>
+      </form>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+  </div>
+</section>
+<style>
+.join{background:var(--dark);color:#f2f0eb}
+.join .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.join h2{font-size:clamp(30px,4vw,46px);letter-spacing:-.02em;margin-bottom:12px}
+.join p{color:#bdb9b1;margin:0;font-size:17px}
+.sub{display:flex;gap:10px;flex-wrap:wrap}
+.sub input{flex:1 1 220px;min-height:52px;border-radius:999px;border:2px solid #3a3a3a;background:#1f1f1f;color:#fff;font:16px Archivo,sans-serif;padding:0 20px}
+.sub button{min-height:52px;border-radius:999px;border:0;background:var(--red);color:var(--dark);font:800 16px Archivo,sans-serif;padding:0 26px;cursor:pointer}
+.msg{min-height:24px;margin-top:12px;font-size:15px;color:#ffb39d}
+@media(max-width:760px){.join .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>
+const form = document.getElementById('sub');
+const msg = document.getElementById('msg');
+form?.addEventListener('submit', (e) => {
+  const email = form.querySelector('input').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    e.preventDefault();
+    msg.textContent = 'Enter a valid email address.';
+    return;
+  }
+  if (form.dataset.connected !== 'yes') {
+    e.preventDefault();
+    msg.textContent = 'Signups are not connected yet, so nothing was sent. Add your Kit form link in site.config.js.';
+  }
+});
+</script>
