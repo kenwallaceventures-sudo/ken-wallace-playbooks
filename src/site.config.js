@@ -33,7 +33,7 @@ export const site = {
       price: '$150',
       priceNote: 'for 10 clips',
       text: 'I turn your long videos into 10 vertical Shorts, ready to post on YouTube, TikTok and Instagram.',
-      paypal: '', // PayPal payment link for $150
+      paypal: 'https://www.paypal.com/ncp/payment/5BSHJW283NL8A', // PayPal payment link for $150
     },
     {
       name: 'Website for your business',
