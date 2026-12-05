@@ -40,7 +40,7 @@ export const site = {
       price: '$500',
       priceNote: 'to start, then $50/month',
       text: 'I build a website for your local business and keep it running for you every month.',
-      paypal: '', // PayPal subscription link ($500 setup fee + $50/month)
+      paypal: 'https://www.paypal.com/webapps/billing/plans/subscribe?plan_id=P-422778862Y302504CNMKIGBY', // PayPal subscription ($500 setup fee + $50/month)
     },
   ],
 };
