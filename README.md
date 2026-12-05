@@ -39,15 +39,16 @@ Until this is filled in, the form tells visitors that it isn't connected yet, an
 
 ## 3. Get paid through PayPal
 
-The "Support the playbooks" section only shows up after you add a PayPal link.
+The "Work with me" section shows one card per service. Each card's button uses its own PayPal link. Until a link is added, that button says "Email me to book".
 
-1. In PayPal, set up a **PayPal.Me** link (paypal.com/paypalme). You can also make a **PayPal button or payment link** for a set price, for example a paid playbook or a setup service.
-2. Open `src/site.config.js` and paste the link on the `link:` line under `paypal`:
-   ```js
-   link: 'https://paypal.me/yourname',
-   ```
-3. If you want, change the heading, text or button wording on the lines below it, for example "Hire me to set this up for you".
-4. Commit. The money goes straight to your PayPal account. The site never sees or holds the payment.
+You need a free **PayPal Business** account.
+
+- **Short-form clips ($150 for 10 clips):** in PayPal, make a **Payment Link** for $150.
+- **Website ($500 to start, then $50/month):** in PayPal, go to **Subscriptions → Create plan**. Set a **$500 setup fee** and **$50 every month**, then copy the plan's link.
+
+Paste each link on that service's `paypal:` line in `src/site.config.js`, then commit. Money goes straight to your PayPal. The site never sees or holds the payment.
+
+You can change names, prices and descriptions on the same lines.
 
 ---
 
