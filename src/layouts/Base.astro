@@ -1,0 +1,90 @@
+---
+import { site } from '../site.config.js';
+const { title, description = site.tagline, current = '' } = Astro.props;
+const socials = site.socials.filter((s) => s.url);
+const year = new Date().getFullYear();
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="/"><i></i>{site.name}</a>
+      <nav class="main" aria-label="Main">
+        <a href="/#latest">Latest</a>
+        <a href="/#archive" aria-current={current === 'playbooks' ? 'page' : undefined}>Playbooks</a>
+        <a href="#join">Newsletter</a>
+      </nav>
+      <a class="btn solid hdr" href="#join">Get the playbooks</a>
+    </div>
+  </header>
+  <main id="main"><slot /></main>
+  <footer class="band">
+    <div class="wrap fgrid">
+      <div class="about">
+        <a class="logo" href="/"><i style="background:var(--red)"></i>{site.name}</a>
+        <p>{site.tagline}</p>
+        <p>{site.email}</p>
+      </div>
+      <div><h3>Playbooks</h3><ul><li><a href="/#latest">Latest issue</a></li><li><a href="/#archive">All issues</a></li><li><a href="#join">Newsletter</a></li></ul></div>
+      {socials.length > 0 && (
+        <div><h3>Follow</h3><ul>{socials.map((s) => <li><a href={s.url} target="_blank" rel="noopener">{s.label}</a></li>)}</ul></div>
+      )}
+    </div>
+    <div class="wrap base"><span>© {year} {site.name}</span></div>
+  </footer>
+</body>
+</html>
+<style is:global>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#121212);--ink:light-dark(#151515,#f2f0eb);--mut:light-dark(#5d5a55,#a8a49d);--line:light-dark(#e4e1da,#2c2b29);--card:light-dark(#ffffff,#1b1b1a);--red:#ff4a1c;--redk:light-dark(#c7300c,#ff7a55);--dark:#151515}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.05;text-wrap:balance;margin:0}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.sr{position:absolute;left:-9999px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;font:600 15px Archivo,sans-serif;text-decoration:none;border:2px solid currentColor;background:none;color:inherit}
+.btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cov{aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#222;display:block}
+.lbl{font-size:13px;font-weight:600;color:var(--mut)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--bg);padding:10px;z-index:9}
+.top{background:var(--red);color:var(--dark);padding:14px max(5vw,16px)}
+.top .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:19px;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:14px;height:24px;border-radius:4px;background:var(--dark);display:inline-block}
+nav.main{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav.main a{text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:8px}
+nav.main a:hover{background:rgba(0,0,0,.1)}
+nav.main a[aria-current]{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.top .hdr{background:var(--dark);color:#fff;border-color:var(--dark)}
+@media(max-width:700px){nav.main{order:3;width:100%;margin:0}.top .hdr{margin-left:auto}}
+footer{border-top:1px solid var(--line)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr));gap:28px}
+.about p{color:var(--mut);font-size:15px;max-width:30em}
+footer h3{font-size:15px;font-weight:800;margin-bottom:10px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+footer li a{text-decoration:none;color:var(--mut);font-size:15px}
+footer li a:hover{color:var(--ink)}
+.base{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+@media(max-width:760px){.fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.about{grid-column:1/-1}}
+</style>
