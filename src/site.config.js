@@ -22,13 +22,25 @@ export const site = {
   // Until this is filled in, the signup form says it isn't connected yet.
   kitFormAction: 'https://app.kit.com/forms/10289512/subscriptions',
 
-  // ── PAYMENTS (PayPal) ──────────────────────────────────────
-  // Paste a PayPal payment link (paypal.me/yourname, or a PayPal
-  // "Pay link" / "Buy button" link). Leave empty to hide the section.
-  paypal: {
-    link: '',
-    heading: 'Support the playbooks',
-    text: 'If a playbook helped you, you can chip in through PayPal. It keeps the free breakdowns coming.',
-    button: 'Pay with PayPal',
-  },
+  // ── SERVICES + PAYMENTS (PayPal) ───────────────────────────
+  // Each service shows as a card on the site. Paste its PayPal link on the
+  // "paypal" line. Until a link is there, the button says "Email me to book".
+  servicesHeading: 'Work with me',
+  servicesText: 'Want this done for you? Pick a service and pay securely through PayPal.',
+  services: [
+    {
+      name: 'Short-form clips',
+      price: '$150',
+      priceNote: 'for 10 clips',
+      text: 'I turn your long videos into 10 vertical Shorts, ready to post on YouTube, TikTok and Instagram.',
+      paypal: '', // PayPal payment link for $150
+    },
+    {
+      name: 'Website for your business',
+      price: '$500',
+      priceNote: 'to start, then $50/month',
+      text: 'I build a website for your local business and keep it running for you every month.',
+      paypal: '', // PayPal subscription link ($500 setup fee + $50/month)
+    },
+  ],
 };
